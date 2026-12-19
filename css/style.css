@@ -436,6 +436,75 @@ a.entry-row:hover { background: #fbf5e9; }
 .entry-hero-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
 .hero-chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #f4ecdc; color: var(--ink-soft); }
 
+/* ---------- 意境小动画 + 小书童 ---------- */
+.scene-card { margin-top: 12px; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(120, 90, 55, .12); background: #fbf5e8; }
+.scene-stage { position: relative; width: 100%; height: clamp(132px, 34vw, 188px); overflow: hidden; }
+.scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-tag { position: absolute; top: 8px; left: 10px; z-index: 3; font-size: 11.5px; font-weight: 800; letter-spacing: .5px; color: #fff; background: rgba(42, 37, 31, .34); border: 1px solid rgba(255, 255, 255, .28); padding: 2px 9px; border-radius: 999px; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
+.scene-mascot-wrap { position: absolute; left: 10px; bottom: 0; height: 76%; z-index: 2; display: flex; align-items: flex-end; }
+.scene-mascot { height: 100%; padding: 0; border: none; background: none; cursor: pointer; position: relative; display: block; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 3px 4px rgba(40, 25, 10, .2)); }
+.scene-mascot:active { transform: translateY(1px); }
+.mascot-svg { height: 100%; width: auto; overflow: visible; display: block; }
+.mascot-body { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-bob 2.8s ease-in-out infinite; }
+.scene-mascot.jump .mascot-body { animation: sc-jump .6s cubic-bezier(.3, .8, .4, 1); }
+.scene-card.reading .mascot-body { animation: sc-bob .9s ease-in-out infinite; }
+.mascot-ribbon { transform-box: view-box; transform-origin: 63px 14px; animation: sc-ribbon 2.2s ease-in-out infinite alternate; }
+.mascot-eyes { transform-box: fill-box; transform-origin: center; animation: sc-blink 4.4s infinite; }
+.mascot-item { transform-box: fill-box; transform-origin: 25% 95%; animation: sc-item 2.8s ease-in-out infinite; }
+.mascot-item.sc-boat { animation: sc-itembob 2.4s ease-in-out infinite; transform-origin: center; }
+.sc-notes { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.scene-card.reading .sc-notes { animation: sc-notes 1.8s ease-out infinite; }
+.sc-notes text { display: inline-block; animation: sc-note 1.8s ease-out infinite; }
+.scene-bubble { position: absolute; left: 68%; bottom: 84%; width: max-content; max-width: 168px; padding: 7px 10px; border-radius: 12px 12px 12px 4px; background: #fffdf8; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.45; box-shadow: 0 6px 16px rgba(40, 25, 10, .2); border: 1px solid rgba(120, 90, 55, .14); opacity: 0; transform: translateY(6px) scale(.94); transform-origin: left bottom; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 4; }
+.scene-bubble.show { opacity: 1; transform: none; }
+
+/* 场景里的动态元素 */
+.sc-cloud { animation: sc-drift var(--dur, 46s) linear infinite; animation-delay: var(--delay, 0s); }
+.sc-star { animation: sc-twinkle 2.6s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.sc-fall { transform-box: fill-box; transform-origin: center; animation: sc-fall var(--dur, 8s) linear infinite; animation-delay: var(--delay, 0s); }
+.sc-rain { animation: sc-rainline var(--dur, .9s) linear infinite; animation-delay: var(--delay, 0s); }
+.sc-wave { animation: sc-wave var(--dur, 5s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+.sc-bird { animation: sc-bird var(--dur, 12s) linear infinite; animation-delay: var(--delay, 0s); }
+.sc-pulse { transform-box: fill-box; transform-origin: center; animation: sc-pulse 3.2s ease-in-out infinite; }
+.sc-firefly { transform-box: fill-box; transform-origin: center; animation: sc-float 3.4s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+.sc-smoke { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-smoke 4.6s ease-out infinite; }
+.sc-sway { transform-box: fill-box; transform-origin: 50% 0; animation: sc-sway 3s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+.sc-flag { transform-box: fill-box; transform-origin: 0 50%; animation: sc-flag 1.8s ease-in-out infinite; }
+.sc-ribbon { transform-box: fill-box; transform-origin: 0 50%; animation: sc-flag 1.8s ease-in-out infinite; }
+.sc-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-flame .5s ease-in-out infinite alternate; }
+.sc-rays { transform-box: fill-box; transform-origin: center; animation: sc-spin 36s linear infinite; }
+.sc-kite { transform-box: fill-box; transform-origin: center; animation: sc-kite 3s ease-in-out infinite alternate; }
+.sc-dragonfly { transform-box: fill-box; transform-origin: center; animation: sc-hover 2.6s ease-in-out infinite alternate; }
+.sc-willow { transform-box: fill-box; transform-origin: 50% 0; animation: sc-willow 3.6s ease-in-out infinite alternate; }
+.sc-boat { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-itembob 2.4s ease-in-out infinite; }
+.sc-firework { transform-box: fill-box; transform-origin: center; animation: sc-firework 2.6s ease-out infinite; animation-delay: var(--delay, 0s); }
+
+@keyframes sc-bob { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-2.4px) rotate(1.2deg); } }
+@keyframes sc-jump { 0% { transform: translateY(0) scale(1, 1); } 18% { transform: translateY(2px) scale(1.06, .93); } 45% { transform: translateY(-15px) scale(.96, 1.05) rotate(-5deg); } 70% { transform: translateY(0) scale(1.05, .95); } 85% { transform: translateY(-3px) scale(1, 1); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes sc-blink { 0%, 91%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.1); } 98% { transform: scaleY(1); } }
+@keyframes sc-ribbon { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+@keyframes sc-item { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes sc-itembob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2.5px) rotate(2deg); } }
+@keyframes sc-notes { 0% { opacity: 0; transform: translateY(5px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes sc-note { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes sc-drift { from { transform: translateX(-70px); } to { transform: translateX(440px); } }
+@keyframes sc-twinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@keyframes sc-fall { 0% { transform: translate(0, -8px) rotate(0deg); opacity: 0; } 8% { opacity: var(--o, .9); } 88% { opacity: var(--o, .9); } 100% { transform: translate(var(--dx, 20px), 170px) rotate(var(--rot, 360deg)); opacity: 0; } }
+@keyframes sc-rainline { from { transform: translate(6px, -20px); } to { transform: translate(-10px, 160px); } }
+@keyframes sc-wave { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+@keyframes sc-bird { 0% { transform: translate(-60px, 0); } 50% { transform: translate(170px, -9px); } 100% { transform: translate(400px, 0); } }
+@keyframes sc-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes sc-float { from { transform: translate(0, 1px); opacity: .3; } to { transform: translate(4px, -5px); opacity: 1; } }
+@keyframes sc-smoke { 0% { opacity: 0; transform: translate(0, 4px) scale(.55); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -30px) scale(1.35); } }
+@keyframes sc-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes sc-flag { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-4deg) scaleX(.9); } }
+@keyframes sc-flame { from { transform: scaleY(.86) rotate(-2deg); } to { transform: scaleY(1.12) rotate(2deg); } }
+@keyframes sc-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes sc-kite { from { transform: translate(0, 2px) rotate(-4deg); } to { transform: translate(4px, -5px) rotate(5deg); } }
+@keyframes sc-hover { from { transform: translate(-4px, 2px); } to { transform: translate(5px, -5px); } }
+@keyframes sc-willow { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes sc-firework { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } 55% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+
 .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 12px; flex-wrap: wrap; }
 .speak-btn { min-width: 98px; }
 .speak-btn.speaking { background: linear-gradient(135deg, #4a9a7e, #2f7d63); box-shadow: 0 6px 14px rgba(47, 125, 99, .32); }
@@ -976,6 +1045,12 @@ label.set-row { cursor: pointer; }
   .class-stage { padding: 22px 12px; }
   .class-panels { grid-template-columns: 1fr; }
   .q-options-char { gap: 7px; }
+}
+
+/* 尊重系统“减少动态效果”设置：保留静态画面，不播放循环动画 */
+@media (prefers-reduced-motion: reduce) {
+  .scene-card *, .scene-card *::before, .scene-card *::after { animation: none !important; }
+  .scene-bubble { transition: none; }
 }
 @media (max-width: 350px) {
   .q-options-char { grid-template-columns: repeat(2, 1fr); }
