@@ -51,7 +51,7 @@
       achievements: {},
       ex: {},           // 拓展训练作答记录 { entryId: { right, wrong } }
       wikiRead: {},     // 已读知识链接
-      settings: { pinyinMode: 'rare', rate: 0.9, sound: true },
+      settings: { pinyinMode: 'rare', rate: 0.9, sound: true, voice: 'host', intro: true },
     };
   }
 
@@ -66,6 +66,8 @@
     if (!['rare', 'full', 'off'].includes(out.settings.pinyinMode)) out.settings.pinyinMode = 'rare';
     out.settings.rate = Number(out.settings.rate) || 0.9;
     out.settings.sound = out.settings.sound !== false;
+    if (!['host', 'female', 'male', 'auto'].includes(out.settings.voice)) out.settings.voice = 'host';
+    out.settings.intro = out.settings.intro !== false;
     if (typeof out.nickname !== 'string' || !out.nickname.trim()) out.nickname = '书院学子';
     return out;
   }
