@@ -1,5 +1,5 @@
 /* 离线缓存 Service Worker：首次访问后即可断网使用 */
-const CACHE = 'yiershiwen-v1';
+const CACHE = 'yiershiwen-v2';
 const ASSETS = [
   './',
   './index.html',
