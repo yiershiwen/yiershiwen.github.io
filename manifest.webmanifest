@@ -1,0 +1,19 @@
+{
+  "name": "贻尔诗文 · 国学课堂",
+  "short_name": "贻尔诗文",
+  "description": "《立德树人 贻尔诗文》配套学习应用：原文注音、朗读、注释、译文、知识链接、拓展训练互动与课堂模式。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5efe1",
+  "theme_color": "#b23a2b",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
