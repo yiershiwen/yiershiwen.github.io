@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5efe1">
+  <meta name="description" content="贻尔诗文 · 国学课堂 —— 《立德树人 贻尔诗文》官方配套学习应用：原文注音、朗读、注释、译文、知识链接、拓展训练互动与课堂模式。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="贻尔诗文">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>贻尔诗文 · 国学课堂</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <div class="app">
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <nav class="dock" id="dock" aria-label="主导航">
+    <a class="dock-item" href="#/home" data-nav="home"><span class="dock-ico" aria-hidden="true">🏠</span><span class="dock-label">首页</span></a>
+    <a class="dock-item" href="#/units" data-nav="units"><span class="dock-ico" aria-hidden="true">📚</span><span class="dock-label">课程</span></a>
+    <a class="dock-item" href="#/quiz" data-nav="quiz"><span class="dock-ico" aria-hidden="true">🎯</span><span class="dock-label">闯关</span></a>
+    <a class="dock-item" href="#/wiki" data-nav="wiki"><span class="dock-ico" aria-hidden="true">🗺️</span><span class="dock-label">百科</span></a>
+    <a class="dock-item" href="#/me" data-nav="me"><span class="dock-ico" aria-hidden="true">🏫</span><span class="dock-label">我的</span></a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modalRoot" class="modal-root" hidden></div>
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <noscript><p style="padding:24px;text-align:center">请开启 JavaScript 后再使用贻尔诗文 · 国学课堂。</p></noscript>
+
+  <script src="js/book-data.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
