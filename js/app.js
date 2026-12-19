@@ -466,6 +466,8 @@
       </div>
     </article>
 
+    ${window.Scene ? Scene.html(e) : ''}
+
     <div class="toolbar card">
       <button class="btn btn-primary speak-btn" id="speakBtn" data-action="speak-entry">${detail.speakingIdx >= 0 ? '⏹ 停止' : '🔊 朗读'}</button>
       <div class="seg-mini" role="group" aria-label="注音方式">
@@ -534,6 +536,7 @@
 
   function setSpeakUI(e, speaking, idx) {
     detail.speakingIdx = speaking ? idx : -1;
+    if (window.Scene) Scene.setReading(speaking);
     const btn = U.$('#speakBtn');
     if (btn) { btn.innerHTML = speaking ? '⏹ 停止' : '🔊 朗读'; btn.classList.toggle('speaking', speaking); }
     U.$$('#textCard .tu').forEach((el, i) => el.classList.toggle('speaking', speaking && i === idx));
@@ -1028,6 +1031,7 @@
   const actions = {
     'go'(el) { location.hash = el.dataset.to || '#/home'; },
     'back'() { if (internalNav > 0) history.back(); else location.hash = '#/home'; },
+    'mascot'() { if (window.Scene) Scene.poke(); },
 
     'daily-play'() {
       const e = dailyEntry();
