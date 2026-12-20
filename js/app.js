@@ -470,6 +470,7 @@
 
     <div class="toolbar card">
       <button class="btn btn-primary speak-btn" id="speakBtn" data-action="speak-entry">${detail.speakingIdx >= 0 ? '⏹ 停止' : '🔊 朗读'}</button>
+      <button class="btn btn-soft btn-sm bgm-btn" id="bgmBtn" data-action="bgm-toggle" aria-pressed="false" title="播放/暂停本场景的古风背景配乐">🎵 配乐</button>
       <div class="seg-mini" role="group" aria-label="注音方式">
         ${PY_MODES.map(([k, label]) => `<button class="${detail.pinyinMode === k ? 'active' : ''}" data-action="pinyin-mode" data-mode="${k}" ${detail.mode === 'recite' ? 'disabled' : ''}>${label}</button>`).join('')}
       </div>
@@ -542,9 +543,34 @@
     U.$$('#textCard .tu').forEach((el, i) => el.classList.toggle('speaking', speaking && i === idx));
   }
 
+  function bgmThemeForEntry(e) {
+    return (window.Scene && e) ? Scene.themeFor(e) : 'study';
+  }
+
+  function syncBgmUI() {
+    const e = (route && (route.name === 'entry' || route.name === 'class')) ? ENTRY[route.id] : null;
+    const theme = e ? bgmThemeForEntry(e) : null;
+    const on = !!(window.Bgm && theme && Bgm.playing && Bgm.currentTheme === theme);
+    const entryBtn = U.$('#bgmBtn');
+    if (entryBtn) {
+      entryBtn.classList.toggle('on', on);
+      entryBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      entryBtn.innerHTML = on ? '🎵 配乐中' : '🎵 配乐';
+    }
+    const classBtn = U.$('[data-action="class-bgm"]');
+    if (classBtn) {
+      classBtn.classList.toggle('btn-amber', on);
+      classBtn.classList.toggle('btn-soft', !on);
+      classBtn.innerHTML = on ? '🎵 配乐中' : '🎵 配乐';
+      classBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  document.addEventListener('bgmchange', syncBgmUI);
+
   function speakEntry(e, fromIdx) {
     if (!Speech.supported) { U.toast('当前浏览器不支持朗读，请使用 Chrome 或 Edge 浏览器打开'); return; }
-    if (Speech.speaking) { Speech.stop(); setSpeakUI(e, false, -1); return; }
+    if (Speech.speaking) { Speech.stop(); setSpeakUI(e, false, -1); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); return; }
     const start = fromIdx || 0;
     const lines = [];
     for (let i = start; i < e.text.length; i++) lines.push(cleanText(e, i));
@@ -553,10 +579,14 @@
       startIndex: start,
       rate: Number(Store.state.settings.rate) || 0.9,
       onLine: (i) => setSpeakUI(e, true, start + i),
-      onEnd: () => setSpeakUI(e, false, -1),
-      onError: () => { setSpeakUI(e, false, -1); U.toast('朗读出了点小问题，再点一次试试吧'); },
+      onEnd: () => { setSpeakUI(e, false, -1); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); },
+      onError: () => { setSpeakUI(e, false, -1); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); U.toast('朗读出了点小问题，再点一次试试吧'); },
     });
-    if (started) setSpeakUI(e, true, start);
+    if (started) {
+      setSpeakUI(e, true, start);
+      if (window.Bgm) Bgm.startSpeech(bgmThemeForEntry(e));
+      syncBgmUI();
+    }
   }
 
   // ============================================================
@@ -603,6 +633,7 @@
 
     <div class="class-controls">
       <button class="btn btn-primary" data-action="class-speak">${classState.speakingIdx >= 0 ? '⏹ 停止朗读' : '🔊 朗读全文'}</button>
+      <button class="btn btn-soft" data-action="class-bgm" title="播放/暂停本场景的古风背景配乐">🎵 配乐</button>
       <button class="btn ${classState.showTrans ? 'btn-amber' : 'btn-soft'}" data-action="class-toggle" data-key="showTrans">译文 ${classState.showTrans ? '开' : '关'}</button>
       <button class="btn ${classState.showNotes ? 'btn-amber' : 'btn-soft'}" data-action="class-toggle" data-key="showNotes">注释 ${classState.showNotes ? '开' : '关'}</button>
       <div class="seg-mini class-seg" role="group" aria-label="注音方式">
@@ -947,6 +978,10 @@
           </div>
         </div>
         <label class="set-row">
+          <div class="set-label"><b>背景配乐</b><small>朗读和课堂模式时，轻声播放对应意境的古风配乐</small></div>
+          <span class="switch"><input type="checkbox" id="setBgm" ${s.settings.bgm !== false ? 'checked' : ''}><i></i></span>
+        </label>
+        <label class="set-row">
           <div class="set-label"><b>游戏音效</b><small>答题和庆祝时播放声音</small></div>
           <span class="switch"><input type="checkbox" id="setSound" ${s.settings.sound ? 'checked' : ''}><i></i></span>
         </label>
@@ -1040,6 +1075,26 @@
     'back'() { if (internalNav > 0) history.back(); else location.hash = '#/home'; },
     'mascot'() { if (window.Scene) Scene.poke(); },
 
+    'bgm-toggle'() {
+      const e = ENTRY[route.id];
+      if (!e || !window.Bgm) return;
+      const theme = bgmThemeForEntry(e);
+      const on = Bgm.toggle(theme);
+      U.Sfx.click();
+      syncBgmUI();
+      if (on) U.toast(`已开启「${window.Scene ? Scene.label(theme) : '意境'}」配乐 🎵`, 1600);
+    },
+
+    'class-bgm'() {
+      const e = ENTRY[route.id];
+      if (!e || !window.Bgm) return;
+      const theme = bgmThemeForEntry(e);
+      const on = Bgm.toggle(theme);
+      U.Sfx.click();
+      syncBgmUI();
+      if (on) U.toast(`已开启「${window.Scene ? Scene.label(theme) : '意境'}」配乐 🎵`, 1600);
+    },
+
     'daily-play'() {
       const e = dailyEntry();
       if (!Speech.supported) { U.toast('当前浏览器不支持朗读，请使用 Chrome 或 Edge 打开'); return; }
@@ -1080,6 +1135,8 @@
         const cur = detail.speakingIdx;
         Speech.stop();
         setSpeakUI(e, false, -1);
+        if (window.Bgm) Bgm.endSpeech();
+        syncBgmUI();
         if (cur === i) return;
       }
       speakEntry(e, i);
@@ -1099,7 +1156,7 @@
       if (!e) return;
       const mode = el.dataset.mode === 'recite' ? 'recite' : 'read';
       if (detail.mode === mode) return;
-      if (Speech.speaking) { Speech.stop(); detail.speakingIdx = -1; }
+      if (Speech.speaking) { Speech.stop(); detail.speakingIdx = -1; if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); }
       detail.mode = mode;
       if (mode === 'recite') detail.revealed = new Set();
       U.Sfx.click();
@@ -1247,16 +1304,20 @@
       const e = ENTRY[route.id];
       if (!e || !e.available) return;
       if (!Speech.supported) { U.toast('当前浏览器不支持朗读，请使用 Chrome 或 Edge 打开'); return; }
-      if (classState.speakingIdx >= 0) { Speech.stop(); setClassSpeaking(-1); return; }
+      if (classState.speakingIdx >= 0) { Speech.stop(); setClassSpeaking(-1); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); return; }
       const lines = e.text.map((_, i) => cleanText(e, i));
       const started = Speech.speak(lines, {
         entryId: e.id,
         rate: Number(Store.state.settings.rate) || 0.9,
         onLine: (i) => setClassSpeaking(i),
-        onEnd: () => setClassSpeaking(-1),
-        onError: () => { setClassSpeaking(-1); U.toast('朗读出了点小问题，再点一次试试吧'); },
+        onEnd: () => { setClassSpeaking(-1); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); },
+        onError: () => { setClassSpeaking(-1); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); U.toast('朗读出了点小问题，再点一次试试吧'); },
       });
-      if (started) setClassSpeaking(0);
+      if (started) {
+        setClassSpeaking(0);
+        if (window.Bgm) Bgm.startSpeech(bgmThemeForEntry(e));
+        syncBgmUI();
+      }
     },
 
     // ---- 闯关 ----
@@ -1324,7 +1385,7 @@
     },
     'voice-preview'() {
       if (!Speech.supported) { U.toast('当前浏览器不支持朗读，请使用 Chrome 或 Edge 浏览器打开'); return; }
-      if (Speech.speaking) { Speech.stop(); return; }
+      if (Speech.speaking) { Speech.stop(); if (window.Bgm) Bgm.endSpeech(); syncBgmUI(); return; }
       U.Sfx.click();
       Speech.preview();
     },
@@ -1402,6 +1463,11 @@
         if (t.checked) U.Sfx.click();
         U.toast(t.checked ? '已开启游戏音效' : '已关闭游戏音效');
       }
+      if (t && t.id === 'setBgm') {
+        Store.setSetting('bgm', t.checked);
+        if (!t.checked && window.Bgm) { Bgm.stop(); syncBgmUI(); }
+        U.toast(t.checked ? '已开启背景配乐' : '已关闭背景配乐');
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1440,9 +1506,14 @@
   }
 
   function render(opts) {
+    const prevRoute = route;
     const r = parseHash();
     route = r;
     Speech.stop();
+    if (window.Bgm) {
+      const sameEntry = prevRoute && (prevRoute.name === 'entry' || prevRoute.name === 'class') && prevRoute.name === r.name && prevRoute.id === r.id;
+      if (sameEntry) Bgm.endSpeech(); else Bgm.stop();
+    }
     homePlaying = false;
     classState.speakingIdx = -1;
     document.body.classList.remove('no-dock', 'has-detail-bar', 'class-mode');
@@ -1482,6 +1553,7 @@
     view.classList.add('view-enter');
     if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
     updateDock();
+    syncBgmUI();
 
     if (r.name === 'entry' && detail && detail.mode === 'read' && detail.tab === 'knowledge') {
       const e = ENTRY[r.id];

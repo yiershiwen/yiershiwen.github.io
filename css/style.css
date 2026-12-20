@@ -539,6 +539,9 @@ a.entry-row:hover { background: #fbf5e9; }
 .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 12px; flex-wrap: wrap; }
 .speak-btn { min-width: 98px; }
 .speak-btn.speaking { background: linear-gradient(135deg, #4a9a7e, #2f7d63); box-shadow: 0 6px 14px rgba(47, 125, 99, .32); }
+.bgm-btn.on { background: linear-gradient(135deg, #d9a441, #b8842b); color: #fffdf8; border-color: transparent; box-shadow: 0 4px 12px rgba(184, 132, 43, .28); }
+.bgm-btn.on::after { content: ' ♪'; display: inline-block; animation: bgm-note 1.6s ease-in-out infinite; }
+@keyframes bgm-note { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(-2px); opacity: 1; } }
 .seg-mini { display: inline-flex; background: #f1e9d8; border-radius: 10px; padding: 3px; gap: 2px; }
 .seg-mini button {
   border: none;
