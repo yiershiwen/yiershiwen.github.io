@@ -857,12 +857,13 @@
       const theme = Scene.themeFor(entry);
       const l = LABELS[theme] || LABELS.study;
       const scene = (SCENES[theme] || SCENES.study)();
+      const title = String((entry && entry.title) || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       return `<section class="scene-card scene-${theme}" id="sceneBox" aria-label="意境小动画：${l[1]}">
         <div class="scene-stage">
           <svg class="scene-svg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scene}</svg>
           <div class="scene-cine" aria-hidden="true"><i class="sc-bar top"></i><i class="sc-bar bot"></i><i class="sc-vignette"></i><i class="sc-leak"></i><i class="sc-grain"></i></div>
-          <span class="scene-tag">${l[0]} ${l[1]}</span>
-          <span class="scene-badge">新国漫 · 电影感</span>
+          <span class="scene-tag scene-title" title="${title}">${title}</span>
+          <span class="scene-badge">贻尔诗文 · 国学课堂</span>
           <div class="scene-mascot-wrap">
             <button class="scene-mascot" type="button" data-action="mascot" aria-label="点一点小书童">${mascotSvg(theme)}</button>
             <div class="scene-bubble" id="sceneBubble" role="status" aria-live="polite"></div>
