@@ -236,7 +236,7 @@
         const v = d.voice || {};
         return {
           pref: normalizePref(pref || currentPref()),
-          name: (v.name || 'AI 主持人') + '（AI 主持人）',
+          name: (v.name || 'AI 配音') + '（AI 配音）',
           natural: true,
           count: 0,
           ai: true,
