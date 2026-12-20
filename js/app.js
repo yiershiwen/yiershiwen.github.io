@@ -549,6 +549,8 @@
     const lines = [];
     for (let i = start; i < e.text.length; i++) lines.push(cleanText(e, i));
     const started = Speech.speak(lines, {
+      entryId: e.id,
+      startIndex: start,
       rate: Number(Store.state.settings.rate) || 0.9,
       onLine: (i) => setSpeakUI(e, true, start + i),
       onEnd: () => setSpeakUI(e, false, -1),
@@ -855,6 +857,7 @@
   // ============================================================
   function renderMe() {
     const s = Store.state;
+    const vinfo = Speech.voiceInfo();
     const rank = Store.rankInfo();
     const achs = Store.achievements();
     const unlocked = achs.filter((a) => a.unlocked).length;
@@ -934,7 +937,11 @@
           </div>
         </div>
         <div class="set-row">
-          <div class="set-label"><b>朗读语速</b><small>浏览器朗读时使用的速度</small></div>
+          <div class="set-label"><b>朗读声音</b><small>当前：<span id="voiceNow" class="${vinfo.natural ? 'voice-natural' : ''}">${h(vinfo.name || '未检测到中文语音')}</span>${vinfo.ai ? ' · 每台设备音色统一' : ' · 由浏览器提供'}</small></div>
+          <button class="btn btn-soft btn-sm" data-action="voice-preview">🔊 试听</button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>朗读语速</b><small>朗读时使用的速度</small></div>
           <div class="seg-mini">
             ${[[0.7, '慢'], [0.9, '适中'], [1.1, '快']].map(([v, l]) => `<button class="${Math.abs(Number(s.settings.rate) - v) < 0.01 ? 'active' : ''}" data-action="set-rate" data-rate="${v}">${l}</button>`).join('')}
           </div>
@@ -1040,6 +1047,7 @@
       homePlaying = true; syncDailyBtn(); U.Sfx.click();
       const lines = e.text.map((_, i) => cleanText(e, i));
       Speech.speak(lines, {
+        entryId: e.id,
         rate: Number(Store.state.settings.rate) || 0.9,
         onEnd: () => { homePlaying = false; syncDailyBtn(); },
         onError: () => { homePlaying = false; syncDailyBtn(); U.toast('朗读出了点小问题，再点一次试试吧'); },
@@ -1062,6 +1070,19 @@
     'speak-entry'() {
       const e = ENTRY[route.id];
       if (e) speakEntry(e, 0);
+    },
+
+    'speak-from'(el) {
+      const e = ENTRY[route.id];
+      if (!e || !e.available || detail.mode === 'recite') return;
+      const i = Math.max(0, Number(el.dataset.i) || 0);
+      if (Speech.speaking) {
+        const cur = detail.speakingIdx;
+        Speech.stop();
+        setSpeakUI(e, false, -1);
+        if (cur === i) return;
+      }
+      speakEntry(e, i);
     },
 
     'pinyin-mode'(el) {
@@ -1229,6 +1250,7 @@
       if (classState.speakingIdx >= 0) { Speech.stop(); setClassSpeaking(-1); return; }
       const lines = e.text.map((_, i) => cleanText(e, i));
       const started = Speech.speak(lines, {
+        entryId: e.id,
         rate: Number(Store.state.settings.rate) || 0.9,
         onLine: (i) => setClassSpeaking(i),
         onEnd: () => setClassSpeaking(-1),
@@ -1299,6 +1321,12 @@
       Store.setSetting('rate', rate);
       U.Sfx.click();
       U.$$('[data-action="set-rate"]').forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.rate) - rate) < 0.01));
+    },
+    'voice-preview'() {
+      if (!Speech.supported) { U.toast('当前浏览器不支持朗读，请使用 Chrome 或 Edge 浏览器打开'); return; }
+      if (Speech.speaking) { Speech.stop(); return; }
+      U.Sfx.click();
+      Speech.preview();
     },
     'export-data'() { exportData(); },
     'close-modal'(el, e) {

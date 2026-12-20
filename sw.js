@@ -1,10 +1,11 @@
 /* 离线缓存 Service Worker：首次访问后即可断网使用 */
-const CACHE = 'yiershiwen-v3';
+const CACHE = 'yiershiwen-v4';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/book-data.js',
+  './js/audio-data.js',
   './js/util.js',
   './js/store.js',
   './js/speech.js',
